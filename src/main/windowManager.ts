@@ -801,8 +801,10 @@ export class WindowManager {
     }
 
     const win = new BrowserWindow({
-      width: 620,
-      height: 700,
+      width: 880,
+      height: 640,
+      minWidth: 740,
+      minHeight: 540,
       resizable: true,
       minimizable: false,
       maximizable: false,
@@ -810,7 +812,7 @@ export class WindowManager {
       parent: this.mainWindow || undefined,
       modal: false,
       show: false,
-      backgroundColor: nativeTheme.shouldUseDarkColors ? '#18181b' : '#ffffff',
+      backgroundColor: '#14161a',
       icon: path.join(__dirname, '../../icon.ico'),
       webPreferences: {
         preload: path.join(__dirname, '../preload/shellPreload.js'),

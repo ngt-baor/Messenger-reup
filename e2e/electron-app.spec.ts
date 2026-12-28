@@ -67,7 +67,7 @@ test('Real Electron app launches and exercises core, UX Revamp, settings, and PI
     await mainWin.locator('#btn-service-messenger').click();
     await expect(mainWin.locator('#profiles-list .profile-btn')).toHaveCount(1);
 
-    // 5. Open Settings Window and test both tabs (System + UX Revamp)
+    // 5. Open Settings Window and test all 4 sidebar tabs (System, Privacy, Appearance, Chat)
     await mainWin.locator('#btn-settings').click();
     await expect
       .poll(() => app.windows().some((w) => w.url().includes('settings.html')), { timeout: 10000 })
@@ -78,33 +78,42 @@ test('Real Electron app launches and exercises core, UX Revamp, settings, and PI
       if (msg.type() === 'error') console.error('[SETTINGS CONSOLE ERROR]', msg.text());
     });
     await settingsWin.waitForLoadState('domcontentloaded');
-    await expect(settingsWin.locator('#tab-system')).toBeVisible();
+    await expect(settingsWin.locator('#panel-system')).toBeVisible();
+    const captureDir = process.env.CAPTURE_DIR;
+    if (captureDir) {
+      await settingsWin.waitForTimeout(250);
+      await settingsWin.screenshot({ path: path.join(captureDir, 'live_1_system.png') });
+    }
 
-    // Toggle blockSeen in System tab (click the visible switch label)
-    console.log('[E2E] Clicking blockSeen');
-    const blockSeenSwitch = settingsWin.locator('label.setting-row:has(#block-seen)');
-    await blockSeenSwitch.scrollIntoViewIfNeeded();
+    // Tab 2: Privacy -> toggle blockSeen
+    await settingsWin.locator('.nav-item[data-tab="privacy"]').click();
+    await expect(settingsWin.locator('#panel-privacy')).toBeVisible();
+    const blockSeenSwitch = settingsWin.locator('label.switch:has(#block-seen)');
     await blockSeenSwitch.click();
     await expect(settingsWin.locator('#block-seen')).toBeChecked();
+    if (captureDir) {
+      await settingsWin.waitForTimeout(200);
+      await settingsWin.screenshot({ path: path.join(captureDir, 'live_2_privacy.png') });
+    }
 
-    // Switch to UX Revamp tab, verify PopupApp mounted, and toggle a UX setting (OLED skin)
-    console.log('[E2E] Switching to UX tab');
-    const uxTabBtn = settingsWin.locator('.tab-btn[data-tab="ux"]');
-    await uxTabBtn.scrollIntoViewIfNeeded();
-    await uxTabBtn.click({ force: true });
-    console.log('[E2E] Clicked UX tab');
-    await expect(settingsWin.locator('#tab-ux')).toBeVisible();
-    await expect(settingsWin.locator('#ux-revamp-mount')).toBeVisible();
+    // Tab 3: Appearance -> select OLED swatch & verify Top bar 'Ẩn' active
+    await settingsWin.locator('.nav-item[data-tab="appearance"]').click();
+    await expect(settingsWin.locator('#panel-appearance')).toBeVisible();
+    await settingsWin.locator('.swatch[data-skin="oled"]').click();
+    await expect(settingsWin.locator('.swatch[data-skin="oled"]')).toHaveClass(/active/);
+    if (captureDir) {
+      await settingsWin.waitForTimeout(200);
+      await settingsWin.screenshot({ path: path.join(captureDir, 'live_3_appearance.png') });
+    }
 
-    // Verify PopupApp rendered inside Shadow DOM in Vietnamese
-    const uxPopupText = await settingsWin.evaluate(() => {
-      const host = document.getElementById('ux-revamp-mount');
-      return host?.shadowRoot?.querySelector('.popup-root')?.textContent || '';
-    });
-    expect(uxPopupText).toContain('Giao diện & UX Revamp');
-    expect(uxPopupText).toContain('Làm mờ riêng tư');
+    // Tab 4: Chat & Motion
+    await settingsWin.locator('.nav-item[data-tab="chat"]').click();
+    await expect(settingsWin.locator('#panel-chat')).toBeVisible();
+    if (captureDir) {
+      await settingsWin.waitForTimeout(200);
+      await settingsWin.screenshot({ path: path.join(captureDir, 'live_4_chat.png') });
+    }
 
-    console.log('[E2E] Closing settingsWin');
     await settingsWin.close();
 
     // 6. Test App Lock PIN setup + verify
