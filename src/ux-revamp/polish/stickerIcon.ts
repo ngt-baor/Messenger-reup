@@ -93,3 +93,25 @@ export function sparkleIconSvg(size = 20): string {
     `</svg>`
   );
 }
+
+/**
+ * Safely mounts an SVG string into an element using DOMParser (avoids Facebook TrustedHTML CSP errors).
+ */
+export function setSvgContent(el: Element, svgMarkup: string, extraText?: string): void {
+  const doc = el.ownerDocument;
+  if (typeof DOMParser !== 'undefined') {
+    const parsed = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+    const svgNode = parsed.documentElement;
+    if (svgNode && svgNode.nodeName.toLowerCase() === 'svg') {
+      const nodes: Node[] = [doc.importNode(svgNode, true)];
+      if (extraText !== undefined) {
+        const span = doc.createElement('span');
+        span.textContent = extraText;
+        nodes.push(span);
+      }
+      el.replaceChildren(...nodes);
+      return;
+    }
+  }
+  el.textContent = extraText ?? '';
+}

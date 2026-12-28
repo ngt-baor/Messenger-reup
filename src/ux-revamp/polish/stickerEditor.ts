@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Judas Desloria
+// SPDX-FileCopyrightText: 2026 Judas Desloria
 // SPDX-License-Identifier: MIT
 
 import {
@@ -30,6 +30,7 @@ import {
   outlinedIconSvg,
   rotateLeftIconSvg,
   rotateRightIconSvg,
+  setSvgContent,
 } from './stickerIcon';
 import { AI_ROW_STYLES, createAiRow, type AiRow } from './stickerAiRow';
 import type { BackgroundRemoval, RemovalProgress } from '../bgremoval/client';
@@ -309,7 +310,7 @@ export function createStickerEditor(
     b.type = 'button';
     b.setAttribute('aria-label', label);
     b.title = label;
-    b.innerHTML = html;
+    setSvgContent(b, html);
     return b;
   };
 
@@ -333,7 +334,7 @@ export function createStickerEditor(
   const titles = el('div', 'mui-se-titles');
   const title = el('span', 'mui-se-title');
   const subtitle = el('span', 'mui-se-sub');
-  subtitle.textContent = 'Drag to move Â· Scroll to zoom';
+  subtitle.textContent = 'Drag to move · Scroll to zoom';
   titles.append(title, subtitle);
   const setTitle = (position?: { index: number; total: number }): void => {
     title.textContent =
@@ -351,7 +352,7 @@ export function createStickerEditor(
 
   const stageWrap = el('div', 'mui-se-stagewrap');
   const loading = el('div', 'mui-se-loading');
-  loading.textContent = 'Loading pictureâ€¦';
+  loading.textContent = 'Loading picture…';
   stageWrap.appendChild(loading);
 
   const frame = el('div', 'mui-se-frame');
@@ -405,7 +406,7 @@ export function createStickerEditor(
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.setAttribute('data-mode', id);
-    b.innerHTML = `${MODE_ICONS[id]()}<span>${MODE_LABELS[id]}</span>`;
+    setSvgContent(b, MODE_ICONS[id](), MODE_LABELS[id]);
     b.disabled = true;
     modeButtons.set(id, b);
     modes.appendChild(b);
@@ -562,7 +563,7 @@ export function createStickerEditor(
     const layers = currentLayers();
     if (busy || !layers) return;
     setBusy(true);
-    hint.textContent = 'Making stickerâ€¦';
+    hint.textContent = 'Making sticker…';
     try {
       const bounds = visibleBounds(view, pic, frameSize);
       const rendered = renderSticker(layers, bounds, mode);

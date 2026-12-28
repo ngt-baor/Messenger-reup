@@ -19,6 +19,8 @@ import {
   sanitizeMessengerWebSocketPayload,
 } from '../src/shared/privacy';
 import { hashPinScrypt, verifyPin } from '../src/main/security';
+import { findStickerButtonFromTarget } from '../src/ux-revamp/polish/stickerPickerController';
+import { setSvgContent, stickerLibraryIconSvg } from '../src/ux-revamp/polish/stickerIcon';
 
 describe('Unified Core: serviceModel', () => {
   it('normalizes services and partitions', () => {
@@ -72,5 +74,19 @@ describe('Unified Core: scrypt PIN security', () => {
     expect(hash.startsWith('scrypt:')).toBe(true);
     expect(verifyPin('1234', hash)).toEqual({ valid: true, needsUpgrade: false });
     expect(verifyPin('9999', hash)).toEqual({ valid: false, needsUpgrade: false });
+  });
+});
+
+describe('Unified Core: Vietnamese sticker picker & TrustedHTML-safe SVG', () => {
+  it('matches Vietnamese sticker button aria-label and mounts SVG via DOMParser', () => {
+    document.body.innerHTML =
+      '<div role="main"><button aria-label="Chọn nhãn dán"><svg></svg></button></div>';
+    const svgChild = document.querySelector('button svg');
+    const matched = findStickerButtonFromTarget(document, svgChild);
+    expect(matched?.getAttribute('aria-label')).toBe('Chọn nhãn dán');
+
+    const holder = document.createElement('span');
+    setSvgContent(holder, stickerLibraryIconSvg(24));
+    expect(holder.querySelector('svg')).not.toBeNull();
   });
 });

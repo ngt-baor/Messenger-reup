@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Judas Desloria
+// SPDX-FileCopyrightText: 2026 Judas Desloria
 // SPDX-License-Identifier: MIT
 
 import { isMessengerCovered, isElementCssOrAttrHidden } from '../messenger/domDetector';
@@ -11,25 +11,25 @@ export interface ContextMenuController {
 }
 
 const REACT_BUTTON_PATTERNS = [
-  /bÃ y tá» cáº£m xÃºc/i,
-  /tháº£ cáº£m xÃºc/i,
-  /chá»n cáº£m xÃºc/i,
-  /biá»ƒu tÆ°á»£ng cáº£m xÃºc/i,
-  /cáº£m xÃºc/i,
+  /bày tỏ cảm xúc/i,
+  /thả cảm xúc/i,
+  /chọn cảm xúc/i,
+  /biểu tượng cảm xúc/i,
+  /cảm xúc/i,
   /\breact\b/i,
   /add reaction/i,
   /choose a reaction/i,
 ];
 
-const REPLY_BUTTON_PATTERNS = [/^tráº£ lá»i$/i, /^reply$/i, /tráº£ lá»i tin nháº¯n/i, /reply to/i];
-const MORE_BUTTON_PATTERNS = [/^xem thÃªm$/i, /^thÃªm$/i, /^more$/i, /^khÃ¡c$/i, /more actions/i];
-const THREE_DOTS_PATTERNS = [/menu/i, /tÃ¹y chá»n/i, /thÃªm/i, /more/i, /options/i, /actions/i];
+const REPLY_BUTTON_PATTERNS = [/^trả lời$/i, /^reply$/i, /trả lời tin nhắn/i, /reply to/i];
+const MORE_BUTTON_PATTERNS = [/^xem thêm$/i, /^thêm$/i, /^more$/i, /^khác$/i, /more actions/i];
+const THREE_DOTS_PATTERNS = [/menu/i, /tùy chọn/i, /thêm/i, /more/i, /options/i, /actions/i];
 
 const EMOTE_PICKER_LABEL_RX =
-  /bÃ y tá» cáº£m xÃºc|chá»n cáº£m xÃºc|react|haha|buá»“n|pháº«n ná»™|thÆ°Æ¡ng thÆ°Æ¡ng|yÃªu thÃ­ch|thÃ­ch|wow|angry|sad|love|care|like|ðŸ‘|â¤ï¸|ðŸ˜†|ðŸ˜®|ðŸ˜¢|ðŸ˜ /i;
+  /bày tỏ cảm xúc|chọn cảm xúc|react|haha|buồn|phẫn nộ|thương thương|yêu thích|thích|wow|angry|sad|love|care|like|👍|❤️|😆|😮|😢|😠/i;
 
 const STRICT_PICKER_CONTAINER_LABEL_RX =
-  /bÃ y tá» cáº£m xÃºc|chá»n cáº£m xÃºc|choose a reaction|add reaction|react to|messages reactions/i;
+  /bày tỏ cảm xúc|chọn cảm xúc|choose a reaction|add reaction|react to|messages reactions/i;
 
 const GHOST_EXIT_MS = 135;
 const PENDING_GHOST_MAX_WAIT_MS = 80;
@@ -98,9 +98,9 @@ function matchesAny(el: Element, patterns: readonly RegExp[]): boolean {
  */
 const REACTION_SUMMARY_PATTERNS = [
   /\bxem\b/i,
-  /\bngÆ°á»i\b/i,
-  /Ä‘Ã£ (bÃ y tá»|tháº£)/i,
-  /\d+\s*(cáº£m xÃºc|reactions?)/i,
+  /\bngười\b/i,
+  /đã (bày tỏ|thả)/i,
+  /\d+\s*(cảm xúc|reactions?)/i,
   /\bsee\b/i,
   /who reacted/i,
   /\breacted\b/i,
@@ -318,7 +318,7 @@ function findReactButtonInContainer(container: ParentNode): HTMLElement | null {
       if (sib === btn) continue;
       if (matchesAny(sib, REPLY_BUTTON_PATTERNS) || matchesAny(sib, MORE_BUTTON_PATTERNS)) continue;
       if (isReactionSummaryButton(sib)) continue;
-      if (getButtonLabel(sib).match(/gá»­i|send|Ä‘Ã­nh kÃ¨m|attach|gá»i|call|thÃ´ng tin|info/i)) continue;
+      if (getButtonLabel(sib).match(/gửi|send|đính kèm|attach|gọi|call|thông tin|info/i)) continue;
       return sib;
     }
   }
@@ -871,7 +871,7 @@ export function createContextMenuController(
     }
 
     // Strict discard-only TTL: if the popover didn't actually close within 80ms,
-    // silently drop the snapshot â€” NEVER play a delayed zombie ghost!
+    // silently drop the snapshot — NEVER play a delayed zombie ghost!
     const discardTimer = setTimeout(() => {
       cancelPendingGhost(popover);
     }, PENDING_GHOST_MAX_WAIT_MS);
@@ -929,7 +929,7 @@ export function createContextMenuController(
       }
     }
 
-    // Strictly idempotent close via Escape ONLY â€” NEVER call prevTrigger.click() as a fallback!
+    // Strictly idempotent close via Escape ONLY — NEVER call prevTrigger.click() as a fallback!
     // Trigger buttons are toggles (!open), so clicking one while Escape or Facebook's native
     // outside-click handler is also closing the menu causes double-toggle re-open bugs.
     dispatchEscapeToClose(openPopovers);
@@ -1004,7 +1004,7 @@ export function createContextMenuController(
     const before = cursor ? new Set(findShownPopups(doc)) : null;
     isSyntheticTrigger = true;
     try {
-      // Plain click() only â€” dispatching fake pointerdown/pointerup triggers Facebook's global
+      // Plain click() only — dispatching fake pointerdown/pointerup triggers Facebook's global
       // outside-pointerdown dismiss handlers right before click and causes open/close flicker races.
       btn.click();
     } finally {

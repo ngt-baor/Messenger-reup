@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Judas Desloria
+// SPDX-FileCopyrightText: 2026 Judas Desloria
 // SPDX-License-Identifier: MIT
 
 import { isMessagesRoute, isMessengerMediaRoute } from '../core/routeGuard';
@@ -713,7 +713,7 @@ export function createSidebarController(
 
   const findClickedInfoButton = (target: EventTarget | null): HTMLElement | null => {
     if (!(target instanceof Element)) return null;
-    // Never treat any click inside the right sidebar (such as the "ThÃ´ng tin vá» Ä‘oáº¡n chat" / "Chat info"
+    // Never treat any click inside the right sidebar (such as the "Thông tin về đoạn chat" / "Chat info"
     // accordion row) as the chat header "(i)" info toggle button!
     if (
       target.closest('[data-mui-right-sidebar="true"]') ||

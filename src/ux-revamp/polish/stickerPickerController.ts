@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Judas Desloria
+// SPDX-FileCopyrightText: 2026 Judas Desloria
 // SPDX-License-Identifier: MIT
 
 import { createStickerStore, type StickerRecord, type StickerStore } from '../../shared/stickerStore';
@@ -13,7 +13,7 @@ import {
   type StickerEditor,
   type StickerEditorDeps,
 } from './stickerEditor';
-import { plusIconSvg, stickerLibraryIconSvg } from './stickerIcon';
+import { plusIconSvg, setSvgContent, stickerLibraryIconSvg } from './stickerIcon';
 import type { BackgroundRemoval } from '../bgremoval/client';
 
 export interface StickerPickerOptions {
@@ -45,8 +45,8 @@ const STICKER_DIM_ATTR = 'data-mui-sticker-dim';
 
 /** Label of the composer's sticker button, in the languages the rest of the extension knows. */
 export const STICKER_BUTTON_LABEL_RX =
-  /(nhÃ£n dÃ¡n|sticker|pegatina|autocollant|aufkleber|figurinha|adesivo|stiker)/i;
-const SEND_BUTTON_LABEL_RX = /nháº¥n enter Ä‘á»ƒ gá»­i|press enter to send/i;
+  /(nhãn dán|sticker|pegatina|autocollant|aufkleber|figurinha|adesivo|stiker)/i;
+const SEND_BUTTON_LABEL_RX = /nhấn enter để gửi|press enter to send/i;
 
 const SESSION_MS = 8000;
 const SYNC_DELAY_MS = 30;
@@ -56,20 +56,20 @@ const DEFAULT_PANEL_HEIGHT = 300;
 
 const TEXT = {
   vi: {
-    tab: 'Sticker cá»§a báº¡n',
-    add: 'ThÃªm sticker',
-    send: 'Gá»­i sticker',
-    remove: 'XÃ³a sticker',
-    removeConfirm: 'XÃ³a?',
-    empty: 'ChÆ°a cÃ³ sticker nÃ o. Báº¥m dáº¥u + Ä‘á»ƒ thÃªm áº£nh.',
-    failed: 'KhÃ´ng má»Ÿ Ä‘Æ°á»£c áº£nh nÃ y.',
-    noComposer: 'HÃ£y má»Ÿ má»™t cuá»™c trÃ² chuyá»‡n trÆ°á»›c.',
-    staged: 'Sticker Ä‘Ã£ vÃ o Ã´ soáº¡n tin, nháº¥n Enter Ä‘á»ƒ gá»­i.',
-    unsupported: 'TrÃ¬nh duyá»‡t nÃ y khÃ´ng cho gá»­i áº£nh vÃ o Ã´ soáº¡n tin.',
-    storageFailed: 'KhÃ´ng lÆ°u Ä‘Æ°á»£c sticker.',
-    stickerFailed: 'KhÃ´ng gá»­i Ä‘Æ°á»£c sticker.',
-    pictureChat: 'Cuá»™c trÃ² chuyá»‡n nÃ y khÃ´ng mÃ£ hÃ³a Ä‘áº§u cuá»‘i nÃªn sticker Ä‘Æ°á»£c gá»­i dáº¡ng áº£nh.',
-    reload: 'Tiá»‡n Ã­ch vá»«a Ä‘Æ°á»£c cáº­p nháº­t. Táº£i láº¡i trang Ä‘á»ƒ dÃ¹ng sticker.',
+    tab: 'Sticker của bạn',
+    add: 'Thêm sticker',
+    send: 'Gửi sticker',
+    remove: 'Xóa sticker',
+    removeConfirm: 'Xóa?',
+    empty: 'Chưa có sticker nào. Bấm dấu + để thêm ảnh.',
+    failed: 'Không mở được ảnh này.',
+    noComposer: 'Hãy mở một cuộc trò chuyện trước.',
+    staged: 'Sticker đã vào ô soạn tin, nhấn Enter để gửi.',
+    unsupported: 'Trình duyệt này không cho gửi ảnh vào ô soạn tin.',
+    storageFailed: 'Không lưu được sticker.',
+    stickerFailed: 'Không gửi được sticker.',
+    pictureChat: 'Cuộc trò chuyện này không mã hóa đầu cuối nên sticker được gửi dạng ảnh.',
+    reload: 'Tiện ích vừa được cập nhật. Tải lại trang để dùng sticker.',
   },
   en: {
     tab: 'Your stickers',
@@ -365,7 +365,7 @@ function buildTabIcon(tablist: HTMLElement): HTMLElement {
   const size = img ? Math.min(28, Math.max(16, Math.max(img.w, img.h))) : ICON_SIZE_DEFAULT;
   const holder = tablist.ownerDocument.createElement('span');
   holder.className = 'mui-st-tabicon';
-  holder.innerHTML = stickerLibraryIconSvg(size);
+  setSvgContent(holder, stickerLibraryIconSvg(size));
   return holder;
 }
 
@@ -744,7 +744,7 @@ export function createStickerPickerController(
     add.className = 'mui-st-add';
     add.setAttribute('aria-label', t.add);
     add.title = t.add;
-    add.innerHTML = plusIconSvg(32);
+    setSvgContent(add, plusIconSvg(32));
     grid.appendChild(add);
 
     const input = doc.createElement('input');
@@ -783,7 +783,7 @@ export function createStickerPickerController(
       del.className = 'mui-st-del';
       del.setAttribute('aria-label', t.remove);
       del.title = t.remove;
-      del.textContent = 'Ã—';
+      del.textContent = '×';
       del.addEventListener('click', (event) => {
         event.stopPropagation();
         if (m.removeArmed?.id === record.id) {
@@ -794,7 +794,7 @@ export function createStickerPickerController(
         clearArmed(m);
         for (const other of grid.querySelectorAll('.mui-st-del[data-armed="true"]')) {
           other.removeAttribute('data-armed');
-          other.textContent = 'Ã—';
+          other.textContent = '×';
         }
         del.setAttribute('data-armed', 'true');
         del.textContent = t.removeConfirm;
@@ -802,7 +802,7 @@ export function createStickerPickerController(
           id: record.id,
           timer: setTimeout(() => {
             del.removeAttribute('data-armed');
-            del.textContent = 'Ã—';
+            del.textContent = '×';
             m.removeArmed = null;
           }, 2000),
         };

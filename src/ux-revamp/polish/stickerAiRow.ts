@@ -3,7 +3,7 @@
 
 import { MODEL_DOWNLOAD_MB } from '../bgremoval/shared';
 import { BackgroundRemovalFailure, type RemovalProgress } from '../bgremoval/client';
-import { sparkleIconSvg } from './stickerIcon';
+import { setSvgContent, sparkleIconSvg } from './stickerIcon';
 
 /**
  * The row in the sticker editor that takes the background off the picture with the AI model. The
@@ -114,7 +114,7 @@ export function createAiRow(options: AiRowOptions): AiRow {
 
   const row = el('div', 'mui-se-ai');
   const icon = el('span', 'mui-se-ai-icon');
-  icon.innerHTML = sparkleIconSvg(20);
+  setSvgContent(icon, sparkleIconSvg(20));
   const text = el('div', 'mui-se-ai-text');
   text.setAttribute('aria-live', 'polite');
   const actions = el('div', 'mui-se-ai-actions');
