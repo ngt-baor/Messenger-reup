@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-app/
+test-results/
 temp/
 *.log
 .env
